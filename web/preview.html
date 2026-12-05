@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>样张总览 · AI 水韵诗笺</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <style>
+    body { background: #0b1622; color: #dfeaf2; margin: 0; padding: 20px; font-family: "Noto Sans SC", sans-serif; }
+    h1 { font-size: 18px; letter-spacing: 2px; margin: 0 0 14px; color: #9fc9e2; }
+    .item { margin-bottom: 26px; }
+    .label { font-size: 13px; color: #7fb3d0; margin-bottom: 6px; font-family: Consolas, monospace; }
+    canvas { width: 100%; max-width: 1080px; display: block; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>诗笺样张总览（每套风格一张，按 URL 参数生成）</h1>
+  <div id="container"></div>
+  <script src="/js/vendor/qrcode.js"></script>
+  <script src="/js/common.js"></script>
+  <script>
+      window.onerror = function (msg, src, line) {
+        document.title = 'ERR:' + msg + ' @' + (src || '').split('/').pop() + ':' + line;
+      };
+    </script>
+    <script src="/js/card-renderer.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(location.search);
+      const only = params.get("style");
+      const kw = params.get("keyword") || "青春";
+      const nm = params.get("name") || "";
+      const real = params.get("real") === "1";
+      let samples;
+      if (real) {
+        // 真实作品：取服务端最近的成品（含 AI 底图）
+        const resp = await fetch("/api/works?limit=6");
+        const data = await resp.json();
+        samples = (data.works || []).slice(0, Number(params.get("n") || 3));
+        samples = samples.map(w => Object.assign({ realWork: w }));
+      } else if (only) {
+        samples = [{ style: only, keyword: kw, name: nm }];
+      } else {
+        samples = JSON.parse(params.get("s") || "null") || [
+          { style: "moyun", keyword: "青春", name: "林晚风" },
+          { style: "jianyu", keyword: "江月", name: "" },
+          { style: "bithai", keyword: "代码", name: "" },
+          { style: "terminal", keyword: "星光", name: "" },
+          { style: "pixel", keyword: "逐浪", name: "" },
+          { style: "galaxy", keyword: "明月", name: "" },
+        ];
+      }
+      const container = document.getElementById("container");
+      for (const sample of samples) {
+        const item = document.createElement("div");
+        item.className = "item";
+        item.innerHTML = '<div class="label">'
+          + (sample.realWork
+              ? sample.realWork.style + " · " + sample.realWork.keyword + " · " + (sample.realWork.name || "无署名")
+                + " · 底图=" + sample.realWork.bg_mode
+              : sample.style + " · " + sample.keyword + " · " + (sample.name || "无署名"))
+          + "</div>";
+        const canvas = document.createElement("canvas");
+        canvas.width = 1872;
+        canvas.height = 1248;
+        item.appendChild(canvas);
+        container.appendChild(item);
+        const work = sample.realWork || {
+          id: "sample",
+          serial: Number(params.get("serial") || 42),
+          keyword: sample.keyword,
+          name: sample.name,
+          style: sample.style,
+          poem: {
+            title: "观澜",
+            lines: ["一江春水向东流", "两岸风烟入眼中", "少年心事如潮涌", "不肯低头过乱峰"],
+            comment: '// 以"' + sample.keyword + '"为题，赠予今晚的观澜人',
+          },
+          counter_text: "你是今日第 42 位诗人",
+          commit_label: "commit · AI 水韵诗笺",
+          date: "",
+        };
+        await CardRenderer.render(canvas, work, sample.realWork ? sample.realWork.style : sample.style, {});
+      }
+      document.title = "READY";
+      window.__previewReady = true;
+    })();
+  </script>
+</body>
+</html>

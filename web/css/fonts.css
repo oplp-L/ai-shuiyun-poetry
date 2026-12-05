@@ -1,0 +1,39 @@
+/* 字体声明：霞鹜文楷（切片加载）、思源宋体/黑体、缝合像素字体。
+   版权信息见 web/fonts/OFL-*.txt，全部为开源许可。 */
+
+@import url("../fonts/lxgw-regular/result.css");
+@import url("../fonts/lxgw-medium/result.css");
+@import url("../fonts/lxgwmono-regular/result.css");
+
+
+
+@font-face {
+  font-family: "Fusion Pixel";
+  src: url("../fonts/fusion-pixel-12px-proportional-zh_hans.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("../fonts/NotoSerifSC-VF.ttf") format("truetype-variations");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("../fonts/NotoSansSC-VF.ttf") format("truetype-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --font-kai: "LXGW WenKai", "Noto Serif SC", serif;
+  --font-kai-medium: "LXGW WenKai Medium", "Noto Serif SC", serif;
+  --font-kai-mono: "LXGW WenKai Mono", Consolas, monospace;
+  --font-serif: "Noto Serif SC", serif;
+  --font-sans: "Noto Sans SC", sans-serif;
+  --font-mono: "LXGW WenKai Mono", Consolas, "Courier New", monospace;
+  --font-pixel: "Fusion Pixel", "Noto Sans SC", sans-serif;
+}

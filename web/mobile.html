@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AI 水韵诗笺 · 观众端</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/mobile.css">
+</head>
+<body>
+  <canvas id="wavebg"></canvas>
+
+  <!-- ① 吸引页 -->
+  <section class="screen active layer-above" id="screen-intro">
+    <div class="intro-body">
+      <div class="intro-badge" id="intro-badge">▚ AI 水韵诗笺 ▞</div>
+      <h1 class="intro-title">AI 水韵诗笺</h1>
+      <p class="intro-typing" id="intro-typing"></p>
+      <div class="intro-verse" id="intro-verse">一江春水向东流</div>
+      <div class="intro-steps">
+        <span class="step"><i>01</i>连展位 Wi-Fi</span>
+        <span class="arrow">▸</span>
+        <span class="step"><i>02</i>写下一个词</span>
+        <span class="arrow">▸</span>
+        <span class="step"><i>03</i>带走明信片</span>
+      </div>
+      <div class="intro-actions">
+        <button class="btn primary" id="btn-start">提笔 · 写下我的诗</button>
+        <button class="btn ghost" id="btn-start-qiuqian">摇一支水韵灵签</button>
+      </div>
+      <p class="intro-hint tag-mono">// 写下一个词 · AI 还你一首诗，笺落款处冠你之名</p>
+    </div>
+  </section>
+
+  <!-- ② 输入页 -->
+  <section class="screen layer-above" id="screen-input">
+    <div class="input-body">
+      <h2 class="step-title glitch" data-text="写下你的词">写下你的词</h2>
+      <p class="step-sub">一个词、一段心事、一句想说的话——AI 自行判断怎么写</p>
+      <div class="mode-row">
+        <button class="mode-toggle active" id="mode-single" data-mode="poem">单人写诗</button>
+        <button class="mode-toggle" id="mode-duet" data-mode="duet">双人合诗</button>
+      </div>
+      <div class="field">
+        <input id="input-keyword" type="text" maxlength="12" placeholder="提示词：晚风、星光、江湖、她的笑、考前一夜……任意发挥" autocomplete="off">
+      </div>
+      <div class="hotwords" id="hotwords"></div>
+      <div class="field" id="field-keyword2" hidden>
+        <input id="input-keyword2" type="text" maxlength="12" placeholder="第二个人的词" autocomplete="off">
+      </div>
+      <div class="field">
+        <input id="input-name" type="text" maxlength="20" placeholder="署名（可选）" autocomplete="off">
+      </div>
+      <div class="field" id="field-name2" hidden>
+        <input id="input-name2" type="text" maxlength="20" placeholder="第二个人的署名（可选，中英文均可）" autocomplete="off">
+      </div>
+      <div class="field">
+        <input id="input-wish" type="text" maxlength="80" placeholder="对 AI 说的话（可选），它会精准理解：比如「写离别，但要豪迈」「藏进我的座右铭」" autocomplete="off">
+      </div>
+      <button class="btn primary wide" id="btn-go-style">下一步 · 选风格</button>
+    </div>
+  </section>
+
+  <!-- ③ 风格选择 -->
+  <section class="screen layer-above" id="screen-style">
+    <div class="style-body">
+      <h2 class="step-title">挑一张你喜欢的</h2>
+      <p class="step-sub" id="style-sub">同一种诗意，二十一种气质</p>
+      <div class="style-grid" id="style-grid"></div>
+      <button class="btn primary" id="btn-create" disabled>生成我的诗笺</button>
+    </div>
+  </section>
+
+  <!-- ④ 生成动画：AI 现场逐句写诗 -->
+  <section class="screen layer-above" id="screen-gen">
+    <div class="gen-body">
+      <div class="ink-stage">
+        <div class="stage-ring" id="stage-ring"><span id="stage-icon">墨</span></div>
+        <p class="stage-text" id="stage-text">正在研墨…</p>
+        <p class="gen-status tag-mono" id="gen-status"></p>
+      </div>
+      <div class="verse-slots" id="verse-slots">
+        <h3 class="slot-title" id="slot-title"></h3>
+        <div class="slot" data-i="0"><i>壹</i><span class="slot-text"></span></div>
+        <div class="slot" data-i="1"><i>贰</i><span class="slot-text"></span></div>
+        <div class="slot" data-i="2"><i>叁</i><span class="slot-text"></span></div>
+        <div class="slot" data-i="3"><i>肆</i><span class="slot-text"></span></div>
+        <p class="slot-comment" id="slot-comment"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ 成品：正反两面 -->
+  <section class="screen layer-above" id="screen-result">
+    <div class="result-body">
+      <div class="flip-wrap" id="flip-wrap">
+        <div class="flip-inner" id="flip-inner">
+          <div class="flip-face front">
+            <canvas id="card-canvas" width="1872" height="1248" hidden></canvas>
+            <img id="card-img" alt="诗笺" draggable="false">
+          </div>
+          <div class="flip-face back">
+            <img id="card-img-back" alt="诗笺背面" draggable="false">
+          </div>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="btn primary wide" id="btn-save">保存这张面</button>
+        <button class="btn ghost" id="btn-flip">看背面 · 明信片</button>
+        <button class="btn ghost" id="btn-copy-link">复制这首诗的链接</button>
+        <button class="btn ghost" id="btn-drift">漂流瓶 · 捞一首</button>
+        <button class="btn ghost" id="btn-restart">再写一首</button>
+      </div>
+      <p class="result-note" id="result-note"></p>
+      <p class="save-hint">若点保存无效：长按上方图片，选“保存图片 / 存储到照片”</p>
+      <button class="mute-btn" id="btn-mute" title="音效开关">♪</button>
+    </div>
+  </section>
+
+  <!-- ⑥ 漂流瓶 -->
+  <section class="screen layer-above" id="screen-drift">
+    <div class="drift-body">
+      <h2 class="step-title">捞到一首</h2>
+      <p class="step-sub">这是刚才某位陌生同学投进瓶里的诗</p>
+      <div class="card-holder">
+        <canvas id="drift-canvas" width="1872" height="1248" hidden></canvas>
+        <img id="drift-img" alt="捞到的诗笺" draggable="false">
+      </div>
+      <div class="drift-poem" id="drift-poem"></div>
+      <div class="result-actions">
+        <button class="btn primary wide" id="btn-drift-keep">收下这首</button>
+        <button class="btn ghost" id="btn-drift-back">放回瓶里</button>
+      </div>
+      <p class="result-note">你的诗也在瓶里了——别人会捞到它</p>
+    </div>
+  </section>
+
+  <div id="toast"></div>
+
+  <script src="/js/vendor/qrcode.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/card-renderer.js"></script>
+  <script src="/js/mobile.js"></script>
+</body>
+</html>

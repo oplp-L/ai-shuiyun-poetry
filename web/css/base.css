@@ -1,0 +1,75 @@
+/* 全局基础：深色水色主题，三端共用 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --ink-deep: #06121f;
+  --ink-mid: #0a1e30;
+  --water: #1f4e6e;
+  --water-light: #4f9fc4;
+  --foam: #e9f4fa;
+  --gold: #d8b36a;
+  --seal-red: #b5432f;
+  --neon: #59c3ff;
+  --neon-violet: #8f7bff;
+  --terminal-green: #63e6a5;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-sans);
+  background: var(--ink-deep);
+  color: var(--foam);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+input, textarea { font-family: inherit; outline: none; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 14px 28px; border-radius: 999px;
+  font-size: 17px; letter-spacing: 2px; user-select: none;
+  background: linear-gradient(135deg, #2b6d94, #1a4a68);
+  color: var(--foam); border: 1px solid rgba(143, 204, 235, .35);
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.btn:active { transform: scale(.97); }
+.btn.primary {
+  background: linear-gradient(135deg, #2f86b6, #1c5a80);
+  box-shadow: 0 6px 22px rgba(63, 154, 205, .35), inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.btn.ghost {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(160, 210, 235, .3);
+}
+.btn[disabled] { filter: grayscale(.6) brightness(.7); pointer-events: none; }
+
+.tag-mono { font-family: var(--font-mono); letter-spacing: 0; }
+
+.wave-divider {
+  display: flex; align-items: center; gap: 10px; justify-content: center;
+  color: rgba(233, 244, 250, .5); font-family: var(--font-mono); font-size: 13px;
+}
+.wave-divider::before, .wave-divider::after {
+  content: ""; flex: 1; max-width: 90px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(160,210,235,.5));
+}
+.wave-divider::after { background: linear-gradient(90deg, rgba(160,210,235,.5), transparent); }
+
+/* 页面切换 */
+.screen { display: none; min-height: 100dvh; flex-direction: column; }
+.screen.active { display: flex; }
+
+/* 浮动水波背景（低层画布，三端可复用） */
+#wavebg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .9; }
+.layer-above { position: relative; z-index: 1; }
+
+/* toast */
+#toast {
+  position: fixed; left: 50%; bottom: 9dvh; transform: translateX(-50%) translateY(20px);
+  background: rgba(10, 30, 48, .92); border: 1px solid rgba(160,210,235,.35);
+  padding: 10px 22px; border-radius: 999px; font-size: 15px; letter-spacing: 1px;
+  opacity: 0; pointer-events: none; transition: all .3s ease; z-index: 99;
+  max-width: 86vw; text-align: center;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }

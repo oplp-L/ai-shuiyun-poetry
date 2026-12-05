@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 水韵诗笺 · 作品墙</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/wall.css">
+</head>
+<body>
+  <canvas id="wall-bg"></canvas>
+
+  <!-- 待客态 -->
+  <section class="wall-screen active" id="wall-idle">
+    <div class="idle-center">
+      <p class="idle-series" id="idle-series"></p>
+      <h1 class="idle-title" id="idle-title">AI 水韵诗笺</h1>
+      <p class="idle-sub" id="idle-sub"></p>
+      <div class="wave-divider">≈ ≈ ≈ ≈ ≈</div>
+      <div class="idle-qr-row">
+        <canvas id="idle-qr" width="360" height="360"></canvas>
+        <div class="idle-qr-tip">
+          <p class="qr-line1">手机扫码</p>
+          <p class="qr-line2">写下一个词，带走一首诗</p>
+          <p class="idle-counter tag-mono" id="idle-counter"></p>
+        </div>
+      </div>
+      <div class="cloud-wrap">
+        <p class="cloud-title">今天，全校最想说的词</p>
+        <canvas id="cloud-canvas" width="1200" height="260"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- 展示态：新作大图 + 底部胶片带 -->
+  <section class="wall-screen" id="wall-show">
+    <div class="show-stage">
+      <div class="show-card-wrap" id="show-card-wrap">
+        <img id="show-card" alt="诗笺">
+        <div class="show-meta">
+          <div class="show-left">
+            <span class="show-kw" id="show-kw"></span>
+            <span class="show-name" id="show-name"></span>
+          </div>
+          <span class="show-serial tag-mono" id="show-serial"></span>
+        </div>
+      </div>
+      <div class="show-side">
+        <h2 class="show-title" id="show-title"></h2>
+        <p class="show-lines" id="show-lines"></p>
+        <p class="show-comment tag-mono" id="show-comment"></p>
+      </div>
+    </div>
+    <div class="filmstrip" id="filmstrip"></div>
+    <div class="wall-footer">
+      <span class="tag-mono" id="wall-counter"></span>
+      <span id="wall-hot"></span>
+      <span class="tag-mono" id="wall-clock"></span>
+    </div>
+  </section>
+
+  <div id="toast"></div>
+  <script src="/js/vendor/qrcode.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/wall.js"></script>
+</body>
+</html>

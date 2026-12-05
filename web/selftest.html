@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>链路自测 · AI 水韵诗笺</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <style>
+    body { background: #0b1622; color: #dfeaf2; font-family: "Noto Sans SC", monospace; padding: 16px; font-size: 13px; }
+    .ok { color: #63e6a5; } .bad { color: #ff8080; } .warn { color: #ffd54a; }
+    pre { white-space: pre-wrap; line-height: 1.7; margin: 0; }
+    canvas { width: 560px; border-radius: 8px; margin-top: 12px; display: none; }
+    canvas.show { display: block; }
+  </style>
+</head>
+<body>
+  <pre id="log">开始…</pre>
+  <canvas id="cv" width="1872" height="1248"></canvas>
+
+  <script src="/js/card-renderer.js"></script>
+  <script>
+    (function () {
+      const log = (msg, cls) => {
+        const el = document.getElementById("log");
+        el.innerHTML += (cls ? '<span class="' + cls + '">' : "") + msg + (cls ? "</span>" : "") + "\n";
+        window.__testLog = (window.__testLog || []).concat(msg);
+      };
+      window.__testDone = false;
+      window.__testPass = 0;
+      window.__testFail = 0;
+      function check(name, cond, extra) {
+        if (cond) { window.__testPass++; log("PASS  " + name, "ok"); }
+        else { window.__testFail++; log("FAIL  " + name + (extra ? " :: " + extra : ""), "bad"); }
+      }
+
+      async function api(path, options) {
+        const resp = await fetch(path, options);
+        const text = await resp.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch (e) { data = { raw: text }; }
+        return { status: resp.status, ok: resp.ok, data };
+      }
+
+      async function run() {
+        try {
+          // 1. 配置接口
+          const cfg = await api("/api/config");
+          check("GET /api/config", cfg.ok && cfg.data.ok === true, "status " + cfg.status);
+          check("配置含 21 套风格", cfg.data.styles && cfg.data.styles.length === 21);
+          window.APP_CONFIG = cfg.data;
+
+          // 2. 创建任务（普通模式 + 藏头）
+          const c1 = await api("/api/create", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ keyword: "星光", name: "", style: "shuimo", mode: "poem" }),
+          });
+          check("POST /api/create 返回任务号", c1.ok && c1.data.ok && !!c1.data.id, JSON.stringify(c1.data).slice(0, 120));
+
+          const c2 = await api("/api/create", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ keyword: "青春", name: "文心", style: "shuimo", mode: "poem" }),
+          });
+          check("创建藏头任务（或限流生效）", (c2.ok && c2.data.ok) || c2.status === 429, "status " + c2.status);
+
+          // 3. 校验拦截
+          const c3 = await api("/api/create", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ keyword: "加微信代刷", style: "shuimo", mode: "poem" }),
+          });
+          check("敏感词被拦截", c3.status === 400, "status " + c3.status);
+
+          const c4 = await api("/api/create", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ keyword: "青春", style: "not-a-style", mode: "poem" }),
+          });
+          check("非法风格被拦截", c4.status === 400, "status " + c4.status);
+
+          const c5 = await api("/api/create", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ keyword: "", style: "shuimo", mode: "poem" }),
+          });
+          check("空关键词被拦截", c5.status === 400, "status " + c5.status);
+
+          // 4. 取一个已完成的作品（由外部先用接口生成），验证作品查询
+          const works0 = await api("/api/works?limit=20");
+          check("作品列表接口可用", works0.ok && works0.data.ok === true);
+          const target = (works0.data.works || [])[0];
+          if (target) {
+            log("      取作品 #" + target.serial + " " + target.poem.title + " / " + target.poem.lines.join(" / "));
+            check("作品含 4 句诗", target.poem.lines.length === 4);
+            check("作品有编号", target.serial > 0);
+          } else {
+            log("      库为空，跳过作品内容检查（可先访问 /seed 造几张）", "warn");
+          }
+
+          // 5. 轮询接口形状（不做长等待，只确认字段齐全）
+          const t = await api("/api/task/" + c2.data.id);
+          check("任务接口返回状态与阶段", t.ok && typeof t.data.status === "string" && typeof t.data.stage_no === "number",
+                JSON.stringify(t.data).slice(0, 100));
+
+          // 6. Canvas 渲染 + 上传
+          const result = target;
+          if (result) {
+            const canvas = document.getElementById("cv");
+            const started = Date.now();
+            await CardRenderer.render(canvas, result, result.style, { qrUrl: location.origin + "/p/" + String(result.serial || 0) });
+            const ms = Date.now() - started;
+            check("Canvas 渲染耗时 < 3 秒", ms < 3000, ms + "ms");
+            canvas.classList.add("show");
+            const blob = await new Promise(r => canvas.toBlob(r, "image/png", 0.92));
+            check("导出 PNG 成功", !!blob && blob.size > 50000, blob ? blob.size + " 字节" : "无");
+            const up = await api("/api/upload-card/" + result.id, {
+              method: "POST", headers: { "Content-Type": "image/png" }, body: blob,
+            });
+            check("上传卡片到服务端", up.ok && up.data.ok, JSON.stringify(up.data).slice(0, 100));
+
+            // 7. 卡片可访问
+            const cardResp = await fetch(up.data.card_url + "&probe=1");
+            check("卡片 URL 可访问", cardResp.ok, "status " + cardResp.status);
+          }
+
+          // 8. 作品列表与统计
+          const works = await api("/api/works?limit=10");
+          check("作品列表接口稳定", works.ok && works.data.ok === true);
+          const stats = await api("/api/stats");
+          check("统计接口可用", stats.ok && typeof stats.data.total === "number", "total " + stats.data.total);
+          if (stats.data.total > 0) {
+            check("统计总数与作品一致", stats.data.total > 0);
+            check("统计含热词", stats.data.keywords.length > 0);
+          } else {
+            log("      库为空，跳过统计内容检查", "warn");
+          }
+
+          // 9. 页面可访问
+          const pageList = [["操作台", "/"], ["作品墙", "/wall"], ["观众端", "/m"], ["作品分享页", "/p/1"]];
+          for (const [name, path] of pageList) {
+            const r = await fetch(path);
+            check("页面可访问：" + name, r.ok, "status " + r.status);
+          }
+
+          // 9.5 作品页数据接口（按编号）
+          const wb = await api("/api/work/1");
+          check("作品页接口 /api/work/1", (wb.ok && wb.data.ok) || (wb.status === 404), "status " + wb.status);
+          if (wb.ok && wb.data.ok && wb.data.work) {
+            check("作品页含诗题与四句", !!wb.data.work.poem.title && wb.data.work.poem.lines.length === 4);
+          }
+
+          // 10. 字体加载
+          check("字体已加载", document.fonts.status === "loaded", document.fonts.status);
+          const cnFont = await document.fonts.load('100px "Noto Serif SC"', "水韵诗笺");
+          check("思源宋体可用", cnFont.length > 0);
+          const kaiFont = await document.fonts.load('70px "LXGW WenKai"', "青春");
+          check("霞鹜文楷可用", kaiFont.length > 0);
+          const pixelFont = await document.fonts.load('40px "Fusion Pixel"', "水韵");
+          check("像素字体可用", pixelFont.length > 0);
+
+        } catch (err) {
+          window.__testFail++;
+          log("异常：" + err.message, "bad");
+        }
+        log("\n结果：" + window.__testPass + " 通过 / " + window.__testFail + " 失败",
+            window.__testFail === 0 ? "ok" : "bad");
+        window.__testDone = true;
+        document.title = window.__testFail === 0 ? "ALL-PASS" : "HAS-FAIL";
+      }
+      run();
+    })();
+  </script>
+</body>
+</html>

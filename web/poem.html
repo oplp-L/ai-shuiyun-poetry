@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>一首水韵诗 · AI 水韵诗笺</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100dvh;
+      font-family: "LXGW WenKai", "Noto Serif SC", serif;
+      background: radial-gradient(120% 90% at 50% 0%, #0c2236 0%, #071522 55%, #04090f 100%);
+      color: #e8f4ff;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 46px 22px 40px;
+    }
+    .badge {
+      font-size: 12px; letter-spacing: 3px; color: rgba(143,204,235,.75);
+      border: 1px solid rgba(143,204,235,.3); padding: 6px 14px; border-radius: 999px;
+    }
+    .title {
+      margin-top: 26px; font-size: 34px; letter-spacing: 8px; font-weight: 500;
+      background: linear-gradient(180deg, #f4faff 10%, #9fdcff 60%, #58a8d8 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 18px rgba(88,168,216,.45));
+    }
+    .lines { margin-top: 30px; width: 100%; max-width: 420px; }
+    .line {
+      text-align: center; font-size: 26px; letter-spacing: 5px; line-height: 2.5;
+      opacity: 0; transform: translateY(14px);
+      animation: rise .9s cubic-bezier(.2,.7,.3,1) forwards;
+      text-shadow: 0 0 24px rgba(120,190,240,.35);
+    }
+    @keyframes rise { to { opacity: 1; transform: none; } }
+    .comment {
+      margin-top: 22px; text-align: center;
+      font-family: "LXGW WenKai Mono", Consolas, monospace;
+      font-size: 14px; color: rgba(143,204,235,.8); letter-spacing: 1px;
+      animation: rise .9s 1.2s forwards; opacity: 0;
+    }
+    .sign {
+      margin-top: 30px; text-align: center; font-size: 16px; color: rgba(216,179,106,.95);
+      letter-spacing: 2px; animation: rise .9s 1.4s forwards; opacity: 0;
+    }
+    .serial {
+      margin-top: 8px; text-align: center; font-family: Consolas, monospace;
+      font-size: 13px; color: rgba(160,210,235,.55); animation: rise .9s 1.5s forwards; opacity: 0;
+    }
+    .card {
+      margin-top: 34px; width: min(78vw, 420px); border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(143,204,235,.2);
+      display: none;
+      animation: rise 1s 1.6s forwards; opacity: 0;
+    }
+    .actions { margin-top: 34px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; animation: rise .9s 1.8s forwards; opacity: 0; }
+    .btn {
+      appearance: none; border: 1px solid rgba(0,229,255,.5); color: #e8f4ff;
+      background: linear-gradient(135deg, rgba(0,229,255,.16), rgba(255,46,196,.12));
+      padding: 13px 26px; font-size: 16px; letter-spacing: 2px; border-radius: 10px;
+      text-decoration: none; display: inline-block; cursor: pointer;
+      font-family: "Noto Sans SC", sans-serif;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(0,229,255,.32), rgba(255,46,196,.22));
+      border-color: rgba(0,229,255,.85); text-shadow: 0 0 10px rgba(0,229,255,.7);
+      box-shadow: 0 0 20px rgba(0,229,255,.25);
+    }
+    .foot {
+      margin-top: 40px; font-size: 12px; color: rgba(160,210,235,.4);
+      letter-spacing: 2px; text-align: center; animation: rise .9s 2s forwards; opacity: 0;
+    }
+    .err { margin-top: 40px; color: rgba(255,150,150,.8); font-size: 15px; letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+  <div class="badge" id="p-badge">▚ AI 水韵诗笺 ▞</div>
+  <h1 class="title" id="p-title">……</h1>
+  <div class="lines" id="p-lines"></div>
+  <p class="comment" id="p-comment"></p>
+  <p class="sign" id="p-sign"></p>
+  <p class="serial" id="p-serial"></p>
+  <img class="card" id="p-card" alt="诗笺" draggable="false">
+  <div class="actions">
+    <a class="btn primary" href="/m">我也要写一首</a>
+    <a class="btn" id="btn-save" hidden>保存这张笺</a>
+  </div>
+  <p class="foot" id="p-foot">这首诗由 AI 现场执笔</p>
+  <script>
+    (function () {
+      const serial = parseInt(location.pathname.split("/").pop(), 10);
+      const base = "/api/work/" + (isNaN(serial) ? 0 : serial);
+      // 页眉徽标与页脚落款从配置取（活动名 / 学校 / 学院），没配置的项自动不显示
+      fetch("/api/config").then(r => r.json()).then(d => {
+        const ev = (d && d.event) || {};
+        document.getElementById("p-badge").textContent = "▚ " + (ev.series || ev.title || "AI 水韵诗笺") + " ▞";
+        const org = [ev.school, ev.college].filter(Boolean).join(" ");
+        document.getElementById("p-foot").textContent = (org ? org + " · " : "") + "这首诗由 AI 现场执笔";
+      }).catch(() => {});
+      fetch(base).then(r => r.json()).then(d => {
+        if (!d.ok) throw new Error(d.error || "加载失败");
+        const w = d.work;
+        document.title = "《" + (w.poem.title || "水韵") + "》 · AI 水韵诗笺";
+        document.getElementById("p-title").textContent = "《" + (w.poem.title || "水韵") + "》";
+        const box = document.getElementById("p-lines");
+        (w.poem.lines || []).forEach((line, i) => {
+          const div = document.createElement("div");
+          div.className = "line";
+          div.style.animationDelay = (0.25 + i * 0.35) + "s";
+          div.textContent = line;
+          box.appendChild(div);
+        });
+        document.getElementById("p-comment").textContent = w.poem.comment || "";
+        document.getElementById("p-sign").textContent = w.name ? "—— " + w.name : "";
+        document.getElementById("p-serial").textContent =
+          "#" + String(w.serial).padStart(3, "0") + " · " + (w.counter_text || "");
+        if (w.card_url) {
+          const img = document.getElementById("p-card");
+          img.src = w.thumb_url || w.card_url;
+          img.style.display = "block";
+          const save = document.getElementById("btn-save");
+          save.hidden = false;
+          save.href = w.card_url;
+          save.download = "水韵诗笺-" + String(w.serial).padStart(3, "0") + ".png";
+        }
+      }).catch(e => {
+        const el = document.createElement("p");
+        el.className = "err";
+        el.textContent = "这首诗还没到场或已随江水而去（" + e.message + "）";
+        document.body.appendChild(el);
+        document.getElementById("p-title").textContent = "空笺";
+      });
+    })();
+  </script>
+</body>
+</html>

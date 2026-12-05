@@ -1,0 +1,37 @@
+{
+  "port": 8080,
+  "ark": {
+    "apiKey": "",
+    "baseUrl": "https://ark.cn-beijing.volces.com/api/v3",
+    "textModel": "doubao-seed-2-1-lite-260915",
+    "imageModel": "doubao-seedream-5-0-flash-260915",
+    "imageWidth": 1872,
+    "imageHeight": 1248,
+    "poemTimeoutSec": 20,
+    "imageTimeoutSec": 30,
+    "poemWaitSec": 8,
+    "imageEnabled": true,
+    "imageBudgetImages": 240
+  },
+  "event": {
+    "title": "AI 水韵诗笺",
+    "subtitle": "写下一个词，AI 替你写成一首关于水的诗",
+    "series": "校园主题活动",
+    "school": "",
+    "schoolEn": "",
+    "college": "",
+    "date": "",
+    "commitLabel": "commit · AI 水韵诗笺"
+  },
+  "limits": {
+    "concurrency": 4,
+    "perIpPer10Min": 12,
+    "keywordMax": 12,
+    "nameMax": 4
+  },
+  "browser": {
+    "path": "",
+    "wallWindowPosition": ""
+  },
+  "publicAddr": ""
+}

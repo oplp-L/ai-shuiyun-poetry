@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 水韵诗笺 · 指挥台</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/console.css">
+</head>
+<body>
+  <canvas id="wavebg"></canvas>
+  <div class="scanlines"></div>
+
+  <!-- 开机动画 -->
+  <div id="boot-screen">
+    <div class="boot-inner">
+      <div class="boot-logo tag-mono">▚▞ shuiyun-os v3.0</div>
+      <pre id="boot-lines"></pre>
+      <div class="boot-bar"><span id="boot-bar-fill"></span></div>
+    </div>
+  </div>
+
+  <div class="console layer-above" id="console-root" style="opacity:0">
+    <!-- 顶部 HUD 指挥条 -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <span class="hud-logo glitch" data-text="SHUIYUN//OS">SHUIYUN//OS</span>
+        <span class="hud-ver tag-mono" id="version"></span>
+      </div>
+      <div class="hud-stream tag-mono" id="hud-stream">SYSTEM BOOT SEQUENCE COMPLETE_</div>
+      <div class="hud-right">
+        <span class="hud-clock tag-mono" id="hud-clock">--:--:--</span>
+        <span class="hud-lamps">
+          <i class="lamp on" title="网络"></i>
+          <i class="lamp on" title="存储"></i>
+          <i class="lamp on" title="推送"></i>
+        </span>
+        <span class="mode-badge" id="mode-badge"></span>
+      </div>
+    </header>
+
+    <!-- 主区：非对称三栏 -->
+    <div class="console-grid">
+      <!-- 左：入场 -->
+      <section class="panel neon" id="panel-entry">
+        <h2 class="panel-title"><span class="panel-no tag-mono">01</span>观众入场<span class="corner tl"></span><span class="corner br"></span></h2>
+        <div class="qr-wrap">
+          <canvas id="qr-canvas" width="440" height="440"></canvas>
+          <p class="qr-tip">手机连接 <b id="wifi-name">本机热点</b> 后扫码进入</p>
+        </div>
+        <div class="ip-row">
+          <label>地址</label>
+          <select id="ip-select"></select>
+        </div>
+        <div class="ip-row">
+          <button class="btn ghost small" id="btn-regen-qr">刷新二维码</button>
+          <button class="btn ghost small" id="btn-open-mobile">本机打开观众端</button>
+        </div>
+        <div class="gauge-wrap">
+          <canvas id="gauge-canvas" width="200" height="200"></canvas>
+          <p class="gauge-label">今日产出 / 目标 <span class="tag-mono" id="gauge-target">200</span></p>
+        </div>
+      </section>
+
+      <!-- 中：监视器 + 实时动态 -->
+      <section class="panel neon" id="panel-feed">
+        <h2 class="panel-title"><span class="panel-no tag-mono">02</span>实时动态<span class="corner tl"></span><span class="corner br"></span><span class="panel-extra tag-mono" id="feed-count"></span></h2>
+        <div class="monitor-strip">
+          <div class="mon-cell"><b id="mon-queue">0</b><span>排队</span></div>
+          <div class="mon-cell"><b id="mon-writing">0</b><span>写诗</span></div>
+          <div class="mon-cell"><b id="mon-painting">0</b><span>作画</span></div>
+          <div class="mon-cell"><b id="mon-total" class="big-num">0</b><span>今日累计</span></div>
+        </div>
+        <div class="feed" id="feed">
+          <div class="feed-empty" id="feed-empty">NO SIGNAL · 等待第一位诗人</div>
+        </div>
+      </section>
+
+      <!-- 右：实时热词 + 快捷操作 -->
+      <section class="panel neon" id="panel-print">
+        <h2 class="panel-title"><span class="panel-no tag-mono">03</span>实时热词<span class="corner tl"></span><span class="corner br"></span></h2>
+        <div class="hotword-cloud" id="hotword-cloud"></div>
+        <div class="hotword-top" id="hotword-top"></div>
+        <div class="quick-ops">
+          <button class="btn ghost small" id="btn-health">接口自检</button>
+          <button class="btn ghost small" id="btn-open-wall">打开作品墙</button>
+          <button class="btn ghost small" id="btn-open-mobile2">本机观众端</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 底部：系统日志终端 -->
+    <div class="syslog term-neon">
+      <div class="syslog-head tag-mono">SYS.LOG // 实时事件流 <span id="syslog-clear" class="syslog-clear">[clear]</span></div>
+      <div class="syslog-body" id="syslog-body"></div>
+    </div>
+
+    <div class="console-foot">
+      <div class="foot-stats">
+        今日已生成 <span class="big-num" id="stat-total">0</span> 首
+        <span class="foot-hot" id="foot-hot"></span>
+      </div>
+      <div class="foot-health" id="foot-health"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="/js/vendor/qrcode.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/console.js"></script>
+</body>
+</html>

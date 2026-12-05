@@ -1,0 +1,74 @@
+/* 作品墙（15.6 寸副屏） */
+#wall-bg { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+.wall-screen { position: fixed; inset: 0; display: none; flex-direction: column; }
+.wall-screen.active { display: flex; }
+
+/* 待客态 */
+#wall-idle { align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+.idle-series { font-size: 15px; letter-spacing: 6px; color: rgba(233,244,250,.5); margin-bottom: 14px; }
+.idle-title {
+  font-family: var(--font-kai-medium); font-weight: 500;
+  font-size: 72px; letter-spacing: 18px;
+  text-shadow: 0 0 60px rgba(79,159,196,.6);
+}
+.idle-sub { margin-top: 12px; font-size: 21px; letter-spacing: 3px; color: rgba(233,244,250,.85); }
+#wall-idle .wave-divider { margin: 22px auto 0; font-size: 15px; }
+#wall-idle .wave-divider::before, #wall-idle .wave-divider::after { max-width: 180px; }
+.idle-qr-row { margin-top: 26px; display: flex; gap: 34px; align-items: center; justify-content: center; }
+#idle-qr { width: 150px; background: #f4f9ff; border-radius: 12px; padding: 8px; }
+.idle-qr-tip { text-align: left; }
+.qr-line1 { font-size: 23px; font-family: var(--font-kai-medium); letter-spacing: 4px; }
+.qr-line2 { margin-top: 6px; font-size: 15px; color: rgba(233,244,250,.7); letter-spacing: 2px; }
+.idle-counter { margin-top: 14px; font-size: 14px; color: rgba(143,204,235,.9); }
+
+/* 实时词云 */
+.cloud-wrap { margin-top: 26px; width: min(1200px, 88vw); }
+.cloud-title {
+  text-align: center; font-size: 15px; letter-spacing: 4px;
+  color: rgba(233,244,250,.45); margin-bottom: 2px;
+}
+#cloud-canvas { width: 100%; display: block; }
+
+/* 展示态 */
+#wall-show { padding: 34px 44px 20px; }
+.show-stage { flex: 1; display: flex; gap: 40px; align-items: center; min-height: 0; padding-bottom: 12px; }
+.show-card-wrap { flex: 0 0 58%; position: relative; animation: cardIn .6s ease; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: none; } }
+#show-card {
+  width: 100%; max-height: calc(100dvh - 220px); object-fit: contain;
+  border-radius: 16px; box-shadow: 0 24px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(160,210,235,.3);
+  background: #0a1e30;
+}
+.show-meta { display: flex; justify-content: space-between; margin-top: 12px; padding: 0 4px; }
+.show-kw { font-family: var(--font-kai-medium); font-size: 24px; letter-spacing: 3px; }
+.show-name { font-size: 18px; color: rgba(233,244,250,.6); margin-left: 14px; }
+.show-serial { font-size: 17px; color: rgba(143,204,235,.95); }
+.show-side { flex: 1; min-width: 0; }
+.show-title { font-family: var(--font-kai-medium); font-size: 54px; letter-spacing: 8px; font-weight: 500; }
+.show-lines { margin-top: 30px; font-family: var(--font-serif); font-size: 40px; line-height: 2.0; letter-spacing: 4px; color: #f2f7fc; white-space: pre-line; }
+.reveal-line {
+  display: inline-block;
+  opacity: 0; transform: translateY(12px);
+  animation: lineRise .85s cubic-bezier(.2,.7,.3,1) forwards;
+  text-shadow: 0 0 22px rgba(120,190,240,.35);
+}
+@keyframes lineRise { to { opacity: 1; transform: none; } }
+.show-comment { margin-top: 26px; font-size: 17px; color: rgba(102,200,255,.9); word-break: break-all; }
+
+/* 胶片带 */
+.filmstrip {
+  height: 130px; display: flex; gap: 12px; align-items: stretch; margin-top: 8px;
+  overflow: hidden; opacity: 0; transition: opacity .5s;
+}
+.filmstrip.show { opacity: 1; }
+.filmstrip img {
+  height: 100%; border-radius: 8px; border: 1px solid rgba(160,210,235,.25);
+  filter: brightness(.8); transition: filter .2s;
+}
+.filmstrip img.lit { filter: brightness(1); border-color: rgba(143,204,235,.8); }
+
+.wall-footer {
+  display: flex; justify-content: space-between; padding: 12px 4px 0;
+  font-size: 15px; color: rgba(233,244,250,.55); letter-spacing: 1px;
+}

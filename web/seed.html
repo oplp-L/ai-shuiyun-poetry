@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>批量出卡 · AI 水韵诗笺</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <style>
+    body { background: #0b1622; color: #dfeaf2; font-family: monospace; padding: 14px; font-size: 13px; }
+    pre { white-space: pre-wrap; line-height: 1.7; margin: 0; }
+    canvas { width: 460px; border-radius: 8px; margin: 8px 0; display: block; }
+  </style>
+</head>
+<body>
+  <pre id="log">开始批量出卡…</pre>
+  <div id="previews"></div>
+  <script src="/js/card-renderer.js"></script>
+  <script>
+    (async function () {
+      const log = (m) => {
+        document.getElementById("log").textContent += "\n" + m;
+      };
+      const params = new URLSearchParams(location.search);
+      const limit = Number(params.get("n") || 8);
+      try {
+        const resp = await fetch("/api/works?limit=" + limit);
+        const data = await resp.json();
+        const works = (data.works || []).reverse(); // 从旧到新
+        let ok = 0, fail = 0;
+        for (const work of works) {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = CardRenderer.W;
+            canvas.height = CardRenderer.H;
+            await CardRenderer.render(canvas, work, work.style, {});
+            const blob = await new Promise(r => canvas.toBlob(r, "image/png", 0.94));
+            const up = await fetch("/api/upload-card/" + work.id, {
+              method: "POST", headers: { "Content-Type": "image/png" }, body: blob,
+            });
+            const res = await up.json();
+            if (res.ok) {
+              ok += 1;
+              log("OK   #" + String(work.serial).padStart(3, "0") + "  " + work.keyword + "  " + work.style + "  " + Math.round(blob.size / 1024) + "KB");
+              const cv = document.createElement("canvas");
+              cv.width = 460; cv.height = Math.round(460 * 1248 / 1872);
+              await CardRenderer.render(cv, work, work.style, { mini: true });
+              document.getElementById("previews").appendChild(cv);
+            } else {
+              fail += 1;
+              log("FAIL #" + work.serial + " " + JSON.stringify(res).slice(0, 80));
+            }
+          } catch (e) {
+            fail += 1;
+            log("ERR  #" + work.serial + " " + e.message);
+          }
+        }
+        log("\n完成：" + ok + " 张成功 / " + fail + " 张失败");
+        document.title = "DONE";
+      } catch (e) {
+        log("异常：" + e.message);
+        document.title = "ERROR";
+      }
+    })();
+  </script>
+</body>
+</html>
