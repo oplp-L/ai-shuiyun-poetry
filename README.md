@@ -149,6 +149,7 @@ AI水韵诗笺/
 ## 十一、素材与许可
 
 - 兜底诗、界面文案、代码题跋为本项目原创
+- 项目源码：**MIT License**（见仓库根目录 `LICENSE` 文件）
 - 字体：霞鹜文楷（OFL-1.1）、思源宋体 / 黑体（OFL-1.1）、缝合像素（OFL-1.1），许可证见 `web/fonts/OFL-*.txt`
 - 二维码：qrcode-generator（MIT）
 
